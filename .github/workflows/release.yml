@@ -7,7 +7,6 @@ on:
       - "cursor/**"
     tags:
       - "v*"
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -19,7 +18,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # Intel image: the arm64 macOS pool was not assigning runners. Xcode on
+    # this image still builds a universal binary and runs the Intel slice.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Check out

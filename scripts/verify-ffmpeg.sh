@@ -52,13 +52,17 @@ if bad:
 print("only system libraries")
 PY
 
-echo "---- libmp3lame on both slices ----"
+echo "---- libmp3lame ----"
 "$BIN" -hide_banner -encoders | grep -q libmp3lame
-arch -x86_64 "$BIN" -hide_banner -encoders | grep -q libmp3lame
+"$BIN" -y -hide_banner -f lavfi -i sine=frequency=440:duration=0.4 -c:a libmp3lame -b:a 128k /tmp/ff-native.mp3
+test -s /tmp/ff-native.mp3
 
-echo "---- short encode on both slices ----"
-"$BIN" -y -hide_banner -f lavfi -i sine=frequency=440:duration=0.4 -c:a libmp3lame -b:a 128k /tmp/ff-arm.mp3
-arch -x86_64 "$BIN" -y -hide_banner -f lavfi -i sine=frequency=440:duration=0.4 -c:a libmp3lame -b:a 128k /tmp/ff-x64.mp3
-test -s /tmp/ff-arm.mp3
-test -s /tmp/ff-x64.mp3
+if [[ "$(uname -m)" == "arm64" ]]; then
+  echo "---- Intel slice via Rosetta ----"
+  arch -x86_64 "$BIN" -hide_banner -encoders | grep -q libmp3lame
+  arch -x86_64 "$BIN" -y -hide_banner -f lavfi -i sine=frequency=440:duration=0.4 -c:a libmp3lame -b:a 128k /tmp/ff-x64.mp3
+  test -s /tmp/ff-x64.mp3
+else
+  echo "This runner is Intel, so the arm64 slice is checked with lipo and not executed."
+fi
 echo "ffmpeg looks good"

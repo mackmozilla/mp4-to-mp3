@@ -19,14 +19,23 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
 
 trap 'echo "ffmpeg build failed near line $LINENO"' ERR
 
+HOST_ARCH="$(uname -m)"
 echo "clang: $CC"
 "$CC" --version
 echo "SDK: $SDKROOT"
+echo "Host architecture: $HOST_ARCH"
 
-if ! arch -x86_64 /usr/bin/true; then
-  echo "Rosetta 2 is required so the Intel ffmpeg slice can be configured and tested."
-  exit 1
-fi
+# True when this machine can run binaries of the given architecture.
+can_execute() {
+  local arch="$1"
+  if [[ "$arch" == "$HOST_ARCH" ]]; then
+    return 0
+  fi
+  if [[ "$arch" == "x86_64" && "$HOST_ARCH" == "arm64" ]] && arch -x86_64 /usr/bin/true >/dev/null 2>&1; then
+    return 0
+  fi
+  return 1
+}
 
 if ! command -v nasm >/dev/null 2>&1; then
   brew install nasm
@@ -96,8 +105,17 @@ build_lame() {
   extract "$WORK/lame.tar.gz" "$WORK/lame"
   pushd "$WORK/lame" >/dev/null
   local cmd=(./configure --prefix="$prefix" --disable-shared --enable-static --disable-frontend)
-  if [[ "$arch" == "x86_64" ]]; then
-    cmd+=(--host=x86_64-apple-darwin --build=x86_64-apple-darwin)
+  if can_execute "$arch"; then
+    if [[ "$arch" == "x86_64" ]]; then
+      # Keep configure from guessing arm64 when the tests themselves are x86_64.
+      cmd+=(--host=x86_64-apple-darwin --build=x86_64-apple-darwin)
+    fi
+  elif [[ "$arch" == "arm64" ]]; then
+    echo "Cross-compiling LAME for arm64"
+    cmd+=(--host=aarch64-apple-darwin --build="${HOST_ARCH}-apple-darwin")
+  else
+    echo "Cross-compiling LAME for x86_64"
+    cmd+=(--host=x86_64-apple-darwin --build="${HOST_ARCH}-apple-darwin")
   fi
   cmd+=(CC="$CC" CFLAGS="$cflags" LDFLAGS="$ldflags")
   "${cmd[@]}"
@@ -176,6 +194,10 @@ build_ffmpeg() {
     --extra-ldflags="${ldflags} -L${prefix}/lib"
     --pkg-config-flags=--static
   )
+  if ! can_execute "$arch"; then
+    echo "Cross-compiling ffmpeg for ${arch}"
+    args+=(--enable-cross-compile)
+  fi
   if [[ "$arch" == "x86_64" ]]; then
     if grep -q -- "--disable-avx512" <<< "$help"; then
       args+=(--disable-avx512)

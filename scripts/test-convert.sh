@@ -88,13 +88,18 @@ echo "---- clip from 0.500 to 2.000 (1.5 seconds), -ss/-to before -i ----"
   -progress pipe:1 -nostats \
   "$WORK/clip.mp3" > "$WORK/clip-progress.txt"
 
-echo "---- same clip on the Intel slice ----"
-arch -x86_64 "$FF" -hide_banner -y -nostdin \
-  -ss 0.500 -to 2.000 \
-  -i "$WORK/sample.mp4" \
-  -vn -map 0:a:0 -c:a libmp3lame -b:a 192k \
-  -nostats \
-  "$WORK/clip-x64.mp3"
+if [[ "$(uname -m)" == "arm64" ]]; then
+  echo "---- same clip on the Intel slice ----"
+  arch -x86_64 "$FF" -hide_banner -y -nostdin \
+    -ss 0.500 -to 2.000 \
+    -i "$WORK/sample.mp4" \
+    -vn -map 0:a:0 -c:a libmp3lame -b:a 192k \
+    -nostats \
+    "$WORK/clip-x64.mp3"
+else
+  echo "---- Intel host: the clip above already ran on the x86_64 slice ----"
+  cp "$WORK/clip.mp3" "$WORK/clip-x64.mp3"
+fi
 
 echo "---- silent video must fail with no audio track ----"
 "$FF" -y -hide_banner \
