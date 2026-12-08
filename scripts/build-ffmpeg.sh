@@ -169,7 +169,6 @@ build_ffmpeg() {
     --disable-doc
     --disable-ffplay
     --disable-ffprobe
-    --disable-avdevice
     --disable-postproc
     --disable-network
     --disable-autodetect
@@ -181,6 +180,8 @@ build_ffmpeg() {
     --disable-avfoundation
     --disable-securetransport
     --disable-everything
+    --enable-avdevice
+    --enable-indev=lavfi
     --enable-libmp3lame
     --enable-protocol=file,pipe
     --enable-demuxer=mov,matroska,avi,aac,mp3,wav,aiff,flac,ogg,ac3,mpegts,lavfi
