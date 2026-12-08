@@ -1,0 +1,16 @@
+MP4 to MP3 includes FFmpeg and LAME so it can save MP3 files.
+
+FFmpeg 7.1.6
+https://ffmpeg.org
+Licensed under the GNU Lesser General Public License version 2.1 or later.
+The license text is in Licenses/FFMPEG-LGPL-2.1.txt.
+Source: https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz
+
+LAME 3.100 (libmp3lame)
+https://lame.sourceforge.io
+Licensed under the GNU Lesser General Public License.
+The license text is in Licenses/LAME-COPYING.txt.
+Source: https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
+
+The copies in this app are built by scripts/build-ffmpeg.sh in the MP4 to MP3 source repository.
+That script builds a static universal binary for macOS 12 or later (Apple silicon and Intel).

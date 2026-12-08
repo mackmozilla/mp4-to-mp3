@@ -1,0 +1,55 @@
+name: MP4toMP3
+options:
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "12.0"
+settings:
+  base:
+    MACOSX_DEPLOYMENT_TARGET: "12.0"
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    SDKROOT: macosx
+    ARCHS: "arm64 x86_64"
+    ONLY_ACTIVE_ARCH: NO
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    ENABLE_HARDENED_RUNTIME: NO
+    ENABLE_APP_SANDBOX: NO
+targets:
+  MP4toMP3:
+    type: application
+    platform: macOS
+    deploymentTarget: "12.0"
+    sources:
+      - path: App
+      - path: Assets.xcassets
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_NAME: "MP4 to MP3"
+        PRODUCT_BUNDLE_IDENTIFIER: com.mackmozilla.mp4tomp3
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "MP4 to MP3"
+        INFOPLIST_KEY_CFBundleName: "MP4 to MP3"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_LSMinimumSystemVersion: "12.0"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "MP4 to MP3"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_APP_SANDBOX: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        MACOSX_DEPLOYMENT_TARGET: "12.0"
+schemes:
+  MP4toMP3:
+    build:
+      targets:
+        MP4toMP3: all
+    run:
+      config: Release

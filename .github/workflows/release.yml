@@ -1,0 +1,86 @@
+name: Build and release
+
+on:
+  push:
+    branches:
+      - main
+      - "cursor/**"
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          selected=""
+          for version in 16.4 16.3 16.2 16.1 16.0; do
+            if [[ -d "/Applications/Xcode_${version}.app" ]]; then
+              sudo xcode-select -s "/Applications/Xcode_${version}.app"
+              selected="$version"
+              break
+            fi
+          done
+          echo "Selected Xcode ${selected:-default}"
+          xcodebuild -version
+          uname -m
+
+      - name: Restore ffmpeg cache
+        id: ffmpeg-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            Vendor/ffmpeg
+            Vendor/licenses
+          key: ffmpeg-7.1.6-lame-3.100-v1-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+
+      - name: Build universal ffmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-ffmpeg.sh
+
+      - name: Verify ffmpeg
+        run: bash scripts/verify-ffmpeg.sh
+
+      - name: Build, sign, and package
+        run: bash scripts/package-app.sh
+
+      - name: Test conversion
+        run: bash scripts/test-convert.sh
+
+      - name: Upload disk image
+        uses: actions/upload-artifact@v4
+        with:
+          name: MP4-to-MP3
+          path: dist/MP4-to-MP3.dmg
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MP4-to-MP3.dmg
+          name: MP4 to MP3 ${{ github.ref_name }}
+          make_latest: true
+          body: |
+            Turn a video into an MP3 on your Mac.
+
+            1. Open the downloaded disk image.
+            2. Drag **MP4 to MP3** onto the Applications folder.
+            3. The first time you open the app, right-click it and choose Open, then click Open again.
+
+            You can convert a whole video, or use Clip to save just the part you want. MP3 quality can be 128, 192, or 320 kbps.
