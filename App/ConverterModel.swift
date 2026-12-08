@@ -431,7 +431,7 @@ final class ConverterModel: ObservableObject {
             bitrate: quality.rawValue,
             clip: clip
         )
-        exportLog.info("Export started at \(quality.rawValue, privacy: .public) kbps")
+        exportLog.info("Export started at \(self.quality.rawValue, privacy: .public) kbps")
         runner.start(ffmpegURL: ffmpegURL, arguments: arguments, expectedSeconds: expected)
     }
 
