@@ -400,9 +400,7 @@ final class ConverterModel: ObservableObject {
         if let activeTemp {
             try? FileManager.default.removeItem(at: activeTemp)
         }
-        let temp = output
-            .deletingLastPathComponent()
-            .appendingPathComponent(".\(output.lastPathComponent).partial")
+        let temp = Self.partialOutputURL(for: output)
         try? FileManager.default.removeItem(at: temp)
         activeTemp = temp
         activeFinal = output
@@ -479,6 +477,13 @@ final class ConverterModel: ObservableObject {
             errorMessage = message
             exportLog.error("\(message, privacy: .public)")
         }
+    }
+
+    /// Hidden in-progress file next to the real MP3. It does not end in `.mp3`.
+    static func partialOutputURL(for final: URL) -> URL {
+        final
+            .deletingLastPathComponent()
+            .appendingPathComponent(".\(final.lastPathComponent).partial")
     }
 
     private func moveIntoPlace(temp: URL, final: URL) throws {

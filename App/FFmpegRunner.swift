@@ -29,6 +29,10 @@ enum FFmpegArguments {
             "-b:a", "\(bitrate)k",
             "-progress", "pipe:1",
             "-nostats",
+            // The in-progress file is named ".Name.mp3.partial". This ffmpeg
+            // build only includes the mp3 muxer, and it will not guess that
+            // from a ".partial" suffix.
+            "-f", "mp3",
             output.path,
         ]
         return args

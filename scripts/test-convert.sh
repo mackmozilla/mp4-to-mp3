@@ -10,6 +10,11 @@ WORK="$(mktemp -d /tmp/mp4tomp3-test.XXXXXX)"
 cleanup() {
   hdiutil detach "$MOUNT" >/dev/null 2>&1 || true
   rm -rf "$MOUNT" "$WORK"
+  rm -f \
+    "$HOME/Downloads/temp/kimk.mp3" \
+    "$HOME/Downloads/temp/kimk_clip.mp3" \
+    "$HOME/Downloads/temp/.kimk.mp3.partial" \
+    "$HOME/Downloads/temp/.kimk_clip.mp3.partial"
 }
 trap cleanup EXIT
 
@@ -61,6 +66,8 @@ grep -q '"-ss"' App/FFmpegRunner.swift
 grep -q '"-to"' App/FFmpegRunner.swift
 grep -q 'libmp3lame' App/FFmpegRunner.swift
 grep -q '0:a:0' App/FFmpegRunner.swift
+grep -q '"-f", "mp3"' App/FFmpegRunner.swift
+grep -q 'partialOutputURL' App/ConverterModel.swift
 
 echo "---- generate a 3 second sample ----"
 "$FF" -y -hide_banner \
@@ -100,6 +107,53 @@ else
   echo "---- Intel host: the clip above already ran on the x86_64 slice ----"
   cp "$WORK/clip.mp3" "$WORK/clip-x64.mp3"
 fi
+
+# Same save the owner used: a chosen folder plus a custom name with no extension
+# typed in the field. The app writes ".kimk.mp3.partial" first, then moves it.
+CHOICE="$HOME/Downloads/temp"
+mkdir -p "$CHOICE"
+echo "---- .partial name without -f mp3 must fail the way v1.0.0 did ----"
+set +e
+"$FF" -hide_banner -y -nostdin \
+  -i "$WORK/sample.mp4" \
+  -vn -map 0:a:0 -c:a libmp3lame -b:a 320k \
+  -nostats \
+  "$CHOICE/.kimk.mp3.partial" >"$WORK/partial-out.txt" 2>"$WORK/partial-err.txt"
+partial_status=$?
+set -e
+if [[ "$partial_status" -eq 0 ]]; then
+  echo "A .partial filename should not convert unless -f mp3 is set."
+  exit 1
+fi
+if ! grep -q "Invalid argument" "$WORK/partial-err.txt"; then
+  echo "Expected 'Invalid argument' for the .partial output:"
+  cat "$WORK/partial-err.txt"
+  exit 1
+fi
+rm -f "$CHOICE/.kimk.mp3.partial"
+
+echo "---- chosen folder ~/Downloads/temp, name kimk, 320 kbps, whole file ----"
+"$FF" -hide_banner -y -nostdin \
+  -i "$WORK/sample.mp4" \
+  -vn -map 0:a:0 -c:a libmp3lame -b:a 320k \
+  -progress pipe:1 -nostats \
+  -f mp3 \
+  "$CHOICE/.kimk.mp3.partial" >"$WORK/kimk-progress.txt"
+test -s "$CHOICE/.kimk.mp3.partial"
+mv "$CHOICE/.kimk.mp3.partial" "$CHOICE/kimk.mp3"
+
+echo "---- same folder, clip, name kimk_clip ----"
+"$FF" -hide_banner -y -nostdin \
+  -ss 0.500 -to 2.000 \
+  -i "$WORK/sample.mp4" \
+  -vn -map 0:a:0 -c:a libmp3lame -b:a 320k \
+  -progress pipe:1 -nostats \
+  -f mp3 \
+  "$CHOICE/.kimk_clip.mp3.partial" >"$WORK/kimk-clip-progress.txt"
+test -s "$CHOICE/.kimk_clip.mp3.partial"
+mv "$CHOICE/.kimk_clip.mp3.partial" "$CHOICE/kimk_clip.mp3"
+cp "$CHOICE/kimk.mp3" "$WORK/kimk.mp3"
+cp "$CHOICE/kimk_clip.mp3" "$WORK/kimk_clip.mp3"
 
 echo "---- silent video must fail with no audio track ----"
 "$FF" -y -hide_banner \
@@ -149,6 +203,8 @@ def check(path, expected, tolerance):
 check(f"{work}/whole.mp3", 3.0, 0.40)
 check(f"{work}/clip.mp3", 1.5, 0.40)
 check(f"{work}/clip-x64.mp3", 1.5, 0.40)
+check(f"{work}/kimk.mp3", 3.0, 0.40)
+check(f"{work}/kimk_clip.mp3", 1.5, 0.40)
 print("durations ok")
 PY
 

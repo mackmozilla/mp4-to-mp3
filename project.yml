@@ -29,7 +29,7 @@ targets:
       base:
         PRODUCT_NAME: "MP4 to MP3"
         PRODUCT_BUNDLE_IDENTIFIER: com.mackmozilla.mp4tomp3
-        MARKETING_VERSION: "1.0.0"
+        MARKETING_VERSION: "1.0.1"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "MP4 to MP3"
