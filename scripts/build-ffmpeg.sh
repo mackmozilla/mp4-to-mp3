@@ -186,7 +186,7 @@ build_ffmpeg() {
     --enable-protocol=file,pipe
     --enable-demuxer=mov,matroska,avi,aac,mp3,wav,aiff,flac,ogg,ac3,mpegts,lavfi
     --enable-muxer=mp3,mp4,ipod,wav,null
-    --enable-decoder=aac,aac_latm,ac3,eac3,mp1,mp2,mp3,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_u8,alac,flac,vorbis,opus
+    --enable-decoder=aac,aac_latm,ac3,eac3,mp1,mp2,mp3,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_u8,alac,flac,vorbis,opus,wrapped_avframe,rawvideo
     --enable-encoder=libmp3lame,aac,mpeg4
     --enable-parser=aac,aac_latm,ac3,mpegaudio,flac,vorbis,opus,mpeg4video
     --enable-bsf=aac_adtstoasc
